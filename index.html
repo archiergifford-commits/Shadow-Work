@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shadow Work Guide — Mindset Matters</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple-dark: #26215C;
+    --purple-mid: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-pale: #AFA9EC;
+    --teal-light: #E1F5EE;
+    --teal-mid: #1D9E75;
+    --teal-dark: #085041;
+    --gray-100: #F5F5F3;
+    --gray-200: #E8E8E4;
+    --gray-400: #9A9A94;
+    --gray-700: #444441;
+    --red-light: #FCEBEB;
+    --red-mid: #E24B4A;
+    --text: #1a1a1a;
+    --text-muted: #6b6b66;
+    --bg: #ffffff;
+    --bg-surface: #F7F7F5;
+  }
+  html, body {
+    height: 100%; width: 100%;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg-surface);
+    color: var(--text);
+  }
+  #shell {
+    display: flex; flex-direction: column;
+    height: 100vh; max-width: 720px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-left: 0.5px solid var(--gray-200);
+    border-right: 0.5px solid var(--gray-200);
+  }
+  #header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 0.5px solid var(--gray-200);
+    background: var(--bg); flex-shrink: 0;
+  }
+  #header-left { display: flex; align-items: center; gap: 12px; }
+  .mm-badge {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--purple-light); color: var(--purple-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+  }
+  #header-title { font-size: 15px; font-weight: 500; }
+  #header-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  #reset-btn {
+    padding: 6px 12px; border-radius: 6px; font-size: 12px;
+    border: 0.5px solid var(--gray-200); background: transparent;
+    color: var(--text-muted); cursor: pointer;
+  }
+  #reset-btn:hover { background: var(--gray-100); }
+  #stage-area { padding: 12px 20px 8px; border-bottom: 0.5px solid var(--gray-200); flex-shrink: 0; }
+  #stage-pips { display: flex; gap: 5px; margin-bottom: 6px; }
+  .pip { flex: 1; height: 3px; border-radius: 2px; background: var(--gray-200); transition: background 0.4s; }
+  .pip.active { background: var(--purple-mid); }
+  .pip.done { background: var(--purple-pale); }
+  #stage-label { font-size: 11px; color: var(--purple-mid); letter-spacing: 0.1em; font-weight: 500; }
+  #chat {
+    flex: 1; overflow-y: auto;
+    padding: 20px; display: flex; flex-direction: column; gap: 16px;
+    scroll-behavior: smooth;
+  }
+  .msg { display: flex; gap: 10px; max-width: 88%; }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .msg.bot { align-self: flex-start; }
+  .av {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+  }
+  .bot-av { background: var(--purple-light); color: var(--purple-dark); }
+  .user-av { background: var(--gray-100); color: var(--gray-700); }
+  .bubble { padding: 12px 16px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .bot .bubble { background: var(--gray-100); color: var(--text); border-radius: 4px 16px 16px 16px; }
+  .user .bubble { background: var(--purple-light); color: var(--purple-dark); border-radius: 16px 4px 16px 16px; }
+  .error .bubble { background: var(--red-light); color: var(--red-mid); border-radius: 4px 16px 16px 16px; font-size: 13px; }
+  .typing { display: flex; gap: 5px; align-items: center; padding: 14px 16px; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--purple-pale); animation: bounce 1.3s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+  #safety {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 20px; background: var(--teal-light);
+    border-top: 0.5px solid #9FE1CB; flex-shrink: 0;
+    font-size: 11px; color: var(--teal-dark);
+  }
+  .s-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal-mid); flex-shrink: 0; }
+  #input-area {
+    padding: 12px 16px 16px;
+    border-top: 0.5px solid var(--gray-200);
+    background: var(--bg); flex-shrink: 0;
+  }
+
+  /* Voice listening banner */
+  #voice-banner {
+    display: none; align-items: center; justify-content: space-between;
+    padding: 10px 14px; margin-bottom: 10px;
+    background: var(--red-light); border-radius: 10px;
+    border: 0.5px solid #F09595;
+  }
+  #voice-banner.active { display: flex; }
+  #voice-banner-left { display: flex; align-items: center; gap: 10px; }
+  .rec-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red-mid); animation: recpulse 1.2s infinite;
+  }
+  @keyframes recpulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  #voice-transcript {
+    font-size: 13px; color: var(--red-mid); font-style: italic;
+    max-width: 480px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #voice-stop-btn {
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    background: var(--red-mid); color: white; border: none; cursor: pointer;
+    flex-shrink: 0;
+  }
+  #voice-stop-btn:hover { background: #c43d3c; }
+
+  #input-row { display: flex; gap: 8px; align-items: flex-end; }
+  #user-input {
+    flex: 1; padding: 11px 14px;
+    border: 0.5px solid var(--gray-200); border-radius: 10px;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    font-family: inherit; resize: none;
+    min-height: 44px; max-height: 140px; line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+  #user-input:focus { outline: none; border-color: var(--purple-mid); }
+  #user-input::placeholder { color: var(--gray-400); }
+  #voice-btn {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    border: 0.5px solid var(--gray-200); background: var(--bg);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; color: var(--gray-400);
+  }
+  #voice-btn:hover { background: var(--gray-100); color: var(--text); }
+  #voice-btn.on { background: var(--red-mid); border-color: var(--red-mid); color: white; }
+  #send-btn {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    background: var(--purple-mid); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  #send-btn:hover { background: var(--purple-dark); }
+  #send-btn:disabled { background: var(--purple-pale); cursor: not-allowed; }
+  #status-line { font-size: 11px; color: var(--text-muted); margin-top: 6px; min-height: 16px; text-align: center; }
+  #chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 20px 12px; flex-shrink: 0; }
+  .chip {
+    padding: 7px 13px; border-radius: 20px; font-size: 12px;
+    border: 0.5px solid var(--gray-200); background: var(--bg);
+    color: var(--text-muted); cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .chip:hover { background: var(--purple-light); color: var(--purple-dark); border-color: var(--purple-pale); }
+  #chat::-webkit-scrollbar { width: 4px; }
+  #chat::-webkit-scrollbar-track { background: transparent; }
+  #chat::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="header">
+    <div id="header-left">
+      <div class="mm-badge">MM</div>
+      <div>
+        <div id="header-title">Shadow Work Guide</div>
+        <div id="header-sub">Mindset Matters</div>
+      </div>
+    </div>
+    <button id="reset-btn" onclick="resetSession()">New session</button>
+  </div>
+
+  <div id="stage-area">
+    <div id="stage-pips">
+      <div class="pip active" id="p0"></div>
+      <div class="pip" id="p1"></div>
+      <div class="pip" id="p2"></div>
+      <div class="pip" id="p3"></div>
+      <div class="pip" id="p4"></div>
+    </div>
+    <div id="stage-label">CONTEXT</div>
+  </div>
+
+  <div id="chat"></div>
+
+  <div id="chips">
+    <button class="chip" onclick="useChip(this)">I keep self-sabotaging</button>
+    <button class="chip" onclick="useChip(this)">I struggle to receive success</button>
+    <button class="chip" onclick="useChip(this)">I feel like an impostor</button>
+    <button class="chip" onclick="useChip(this)">I can't stop seeking approval</button>
+    <button class="chip" onclick="useChip(this)">I'm afraid of being truly seen</button>
+  </div>
+
+  <div id="safety">
+    <div class="s-dot"></div>
+    <span>Safe space — this bot does not diagnose, replace therapy, or store your conversations.</span>
+  </div>
+
+  <div id="input-area">
+    <div id="voice-banner">
+      <div id="voice-banner-left">
+        <div class="rec-dot"></div>
+        <div id="voice-transcript">Listening...</div>
+      </div>
+      <button id="voice-stop-btn" onclick="stopVoice()">Stop &amp; send</button>
+    </div>
+    <div id="input-row">
+      <textarea id="user-input" placeholder="Type your response… or tap the mic to speak" rows="1"></textarea>
+      <button id="voice-btn" onclick="toggleVoice()" title="Tap to start / stop speaking">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10a7 7 0 0 0 14 0"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
+          <line x1="8" y1="22" x2="16" y2="22"/>
+        </svg>
+      </button>
+      <button id="send-btn" onclick="sendMsg()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <div id="status-line"></div>
+  </div>
+</div>
+
+<script>
+const STAGES = ['CONTEXT','SURFACE FEELINGS','DEEPER INQUIRY','SHADOW EXPLORATION','INTEGRATION'];
+let history = [];
+let stage = 0;
+let busy = false;
+let recognition = null;
+let voiceActive = false;
+let accumulated = '';
+
+function setStage(n) {
+  if (n < 0 || n > 4) return;
+  stage = n;
+  STAGES.forEach((_, i) => {
+    document.getElementById('p' + i).className = 'pip' + (i < n ? ' done' : i === n ? ' active' : '');
+  });
+  document.getElementById('stage-label').textContent = STAGES[n];
+}
+
+function addMsg(role, text) {
+  const win = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+  const av = document.createElement('div');
+  av.className = 'av ' + (role === 'bot' ? 'bot-av' : role === 'error' ? 'bot-av' : 'user-av');
+  av.textContent = role === 'user' ? 'You' : 'MM';
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.textContent = text;
+  wrap.appendChild(av); wrap.appendChild(bub);
+  win.appendChild(wrap);
+  win.scrollTop = win.scrollHeight;
+}
+
+function showTyping() {
+  const win = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot'; wrap.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'av bot-av'; av.textContent = 'MM';
+  const bub = document.createElement('div');
+  bub.className = 'bubble typing';
+  bub.innerHTML = '<span></span><span></span><span></span>';
+  wrap.appendChild(av); wrap.appendChild(bub);
+  win.appendChild(wrap);
+  win.scrollTop = win.scrollHeight;
+}
+function removeTyping() { const e = document.getElementById('typing'); if (e) e.remove(); }
+
+async function sendMsg(textOverride) {
+  if (busy) return;
+  const inp = document.getElementById('user-input');
+  const text = textOverride || inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('chips').style.display = 'none';
+  document.getElementById('send-btn').disabled = true;
+  busy = true;
+
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  showTyping();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history })
+    });
+
+    const data = await res.json();
+    removeTyping();
+
+    if (!res.ok) {
+      const errMsg = data.error?.error?.message || data.error || 'API error ' + res.status;
+      addMsg('error', 'Error: ' + errMsg + '\n\nCheck your ANTHROPIC_API_KEY in Vercel → Settings → Environment Variables.');
+      busy = false;
+      document.getElementById('send-btn').disabled = false;
+      return;
+    }
+
+    let reply = data.content && data.content[0] ? data.content[0].text : null;
+    if (!reply) {
+      addMsg('error', 'Empty response from API. Check your API key and billing at console.anthropic.com');
+      busy = false;
+      document.getElementById('send-btn').disabled = false;
+      return;
+    }
+
+    const match = reply.match(/^STAGE:(\d)/);
+    if (match) { setStage(parseInt(match[1])); reply = reply.replace(/^STAGE:\d\s*\n?/, '').trim(); }
+    addMsg('bot', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch (err) {
+    removeTyping();
+    addMsg('error', 'Network error: ' + err.message + '\n\nMake sure your API key is saved in Vercel → Settings → Environment Variables, then redeploy.');
+  }
+
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function useChip(btn) {
+  document.getElementById('user-input').value = btn.textContent;
+  sendMsg();
+}
+
+function resetSession() {
+  history = []; stage = 0;
+  document.getElementById('chat').innerHTML = '';
+  document.getElementById('chips').style.display = 'flex';
+  STAGES.forEach((_, i) => {
+    document.getElementById('p' + i).className = 'pip' + (i === 0 ? ' active' : '');
+  });
+  document.getElementById('stage-label').textContent = STAGES[0];
+  greet();
+}
+
+document.getElementById('user-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+document.getElementById('user-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+});
+
+// ── Continuous voice ──────────────────────────────────────────
+function initVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('voice-btn').style.opacity = '0.3';
+    document.getElementById('voice-btn').title = 'Voice not supported in this browser';
+    return;
+  }
+  recognition = new SR();
+  recognition.continuous = true;      // keep listening indefinitely
+  recognition.interimResults = true;
+  recognition.lang = 'en-GB';
+
+  recognition.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        accumulated += e.results[i][0].transcript + ' ';
+      } else {
+        interim += e.results[i][0].transcript;
+      }
+    }
+    const display = (accumulated + interim).trim();
+    document.getElementById('voice-transcript').textContent = display || 'Listening...';
+  };
+
+  recognition.onend = () => {
+    // If still supposed to be active, restart it (browser cuts off after silence)
+    if (voiceActive) {
+      try { recognition.start(); } catch(e) {}
+    }
+  };
+
+  recognition.onerror = e => {
+    if (e.error === 'not-allowed') {
+      stopVoice();
+      document.getElementById('status-line').textContent = 'Microphone access denied — check browser permissions';
+    }
+    // For no-speech or other errors, just keep going if still active
+  };
+}
+
+function toggleVoice() {
+  if (!recognition) return;
+  if (voiceActive) {
+    stopVoice();
+  } else {
+    startVoice();
+  }
+}
+
+function startVoice() {
+  accumulated = '';
+  voiceActive = true;
+  document.getElementById('voice-btn').classList.add('on');
+  document.getElementById('voice-banner').classList.add('active');
+  document.getElementById('voice-transcript').textContent = 'Listening...';
+  document.getElementById('status-line').textContent = 'Mic is on — tap the mic or "Stop & send" when done';
+  try { recognition.start(); } catch(e) {}
+}
+
+function stopVoice() {
+  voiceActive = false;
+  document.getElementById('voice-btn').classList.remove('on');
+  document.getElementById('voice-banner').classList.remove('active');
+  document.getElementById('status-line').textContent = '';
+  try { recognition.stop(); } catch(e) {}
+
+  const text = accumulated.trim();
+  accumulated = '';
+  document.getElementById('voice-transcript').textContent = 'Listening...';
+
+  if (text) {
+    sendMsg(text);
+  }
+}
+
+initVoice();
+
+function greet() {
+  const msg = "Good. You're here — that already takes something.\n\nBefore we go anywhere, I want to understand your situation on your terms. What's going on for you right now, and what do you actually want to get clear on today?";
+  history.push({ role: 'assistant', content: 'STAGE:0\n' + msg });
+  addMsg('bot', msg);
+}
+greet();
+</script>
+</body>
+</html>
